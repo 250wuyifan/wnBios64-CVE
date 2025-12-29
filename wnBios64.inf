@@ -1,0 +1,147 @@
+;******************************************************************************
+;*                                                                         
+;* Program / Module     : wnBios (x64)                                      
+;*                                                                         
+;* Author               : Copyright(C) 2005-2015  Wincor Nixdorf International GmbH
+;*                                                                         
+;******************************************************************************
+;*                                                                         
+;* Filename             : wnbios64.inf                                     
+;* Description          : INF-File for wnbios (x64)                
+;*
+;* Supported OS         : Windows 7 x64
+;*                        Windows Server 2003 x64, Windows Server 2008 x64
+;*
+;* Date of creation     : 11.09.13                                        
+;* Current Revision     : 1.2                                              
+;*                                                                         
+;* File(s) Dependency   : wnbios64.sys     Main Source-File (version 1.2.0.0, 28.05.2015)
+;*                                                                         
+;*-----------------------------------------------------------------------------
+;*                                                                         
+;* Revision-History     : 11.09.13: Version 1.0     First version
+;*                        15.07.14: Version 1.1     ASM Bugfix                                         
+;*                        28.05.15: Version 1.2     64KB allocation, new ioctl                                        
+;*                                                                         
+;******************************************************************************
+
+
+
+;******************************************************************************
+; Version section
+;------------------------------------------------------------------------------
+[Version]
+Signature = "$Windows NT$"
+Provider = %WN%
+Class=WNIO
+ClassGUID={5b1efa1f-817b-4da5-b7de-bff21378b734}
+CatalogFile = wnBios64.cat
+DriverVer = 05/28/2015,1.2.0.0
+
+
+;******************************************************************************
+; Class section, Wincor Nixdorf IO class
+;------------------------------------------------------------------------------
+Class=WNIO
+ClassGUID={5b1efa1f-817b-4da5-b7de-bff21378b734}
+
+[ClassInstall32] 
+AddReg=_AddReg_ClassInstall
+
+[_AddReg_ClassInstall]
+HKR,,,,"%S_DeviceClassDisplayName%"
+HKR,,Icon,,"-20"
+
+
+;******************************************************************************
+; Manufacturer section
+;------------------------------------------------------------------------------
+[Manufacturer]
+%WN% = _Models, NTamd64
+
+
+;******************************************************************************
+; Models section
+;------------------------------------------------------------------------------
+[_Models.NTamd64]
+%S_WNBIOS% = wnbios_inst, root\wnbios
+
+
+;******************************************************************************
+;
+; Install section
+;
+;******************************************************************************
+[wnbios_inst]
+AddReg = wnbios_AddReg
+CopyFiles = wnbios_CopyDrivers
+CopyInf = wnbios64.inf
+
+[wnbios_inst.Services]
+AddService = wnbios, 0x00000002, wnbios_Service_Inst, wnbios_EventLog_Inst
+
+[wnbios_AddReg]
+
+[wnbios_Service_Inst]
+DisplayName    = %S_ServiceDisplayName%
+Description    = %S_ServiceDisplayDesc%
+ServiceType    = %SERVICE_KERNEL_DRIVER%
+StartType      = %SERVICE_AUTO_START%
+ErrorControl   = %SERVICE_ERROR_NORMAL%
+ServiceBinary  = %12%\wnBios64.sys
+
+[wnbios_EventLog_Inst]
+AddReg = wnbios_EventLog_AddReg
+
+[wnbios_EventLog_AddReg]
+HKR,,EventMessageFile,%REG_EXPAND_SZ%,"%%SystemRoot%%\System32\IoLogMsg.dll;%%SystemRoot%%\System32\drivers\wnBios64.sys"
+HKR,,TypesSupported,%REG_DWORD%,7
+
+
+;******************************************************************************
+; Copy Files section
+;------------------------------------------------------------------------------
+[wnBios_CopyDrivers]
+wnBios64.sys
+
+
+;******************************************************************************
+; Disk Layout
+;------------------------------------------------------------------------------
+[SourceDisksNames]
+1 = %S_DiskName%,,
+
+[SourceDisksFiles]
+wnBios64.sys = 1
+
+
+;******************************************************************************
+; Destination Directories
+;------------------------------------------------------------------------------
+[DestinationDirs]
+DefaultDestDir =     12   ; %windir%\system32\drivers 
+wnBios_CopyDrivers = 12
+
+
+;******************************************************************************
+;
+; Text Strings
+;
+;******************************************************************************
+[Strings]
+SPSVCINST_ASSOCSERVICE = 0x00000002
+REG_EXPAND_SZ          = 0x00020000
+REG_DWORD              = 0x00010001
+SERVICE_KERNEL_DRIVER  = 1
+SERVICE_DEMAND_START   = 3
+SERVICE_AUTO_START     = 2
+SERVICE_SYSTEM_START   = 1
+SERVICE_ERROR_NORMAL   = 1
+
+S_DeviceClassDisplayName="WNIO controlled devices"
+
+S_DiskName = "WNIO Driver Disk"
+WN = "Wincor Nixdorf"
+S_WNBIOS = "Wincor Nixdorf BIOS IO"
+S_ServiceDisplayName = "WNBIOSIO Driver (wnbios64.sys)"
+S_ServiceDisplayDesc = "This driver supports Wincor Nixdorf BIOS tool"

@@ -1,0 +1,21 @@
+# Compiled binaries
+*.exe
+*.obj
+*.o
+*.dll
+*.sys
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.pdb
+*.ilk
+
